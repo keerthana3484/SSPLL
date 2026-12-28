@@ -108,7 +108,11 @@ Saved in `results/plots/`:
 - `graph4_timing_jitter.png` — Steady-state timing error in picoseconds (`30–40 us`).
 - `graph5_comparison.png` — Side-by-side comparison of bandwidth, phase margin, lock time, and RMS jitter.
 
-Detailed engineering analysis and comparison with reference report values are in [results/results_analysis.md](results/results_analysis.md).
+Detailed engineering analysis, Cadence-style schematic, and reports:
+- [Cadence-Style Hybrid SSPLL Schematic (SVG)](results/schematic/hybrid_sspll_schematic.svg) & [PNG](results/schematic/hybrid_sspll_schematic.png)
+- [Detailed Simulation Results Report](results/reports/detailed_sspll_simulation_results.md)
+- [PI Mode Comparison Analysis](results/reports/mode_comparison_analysis.md)
+- [Stage 4 Results Analysis](results/results_analysis.md)
 
 ---
 

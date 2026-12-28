@@ -409,6 +409,7 @@
         <a href="https://ayswyve5whkuvmnx3pomj7.streamlit.app/" target="_blank" rel="noopener noreferrer">Dashboard</a>
         <a href="#verification">Verification</a>
         <a href="#results">Results</a>
+        <a href="#schematic-results">Schematic &amp; Graphs</a>
         <a href="#scope">Scope</a>
         <a href="#structure">Structure</a>
       </nav>
@@ -730,6 +731,45 @@ streamlit run python/dashboard_app.py</pre>
           <img src="results/plots/graph5_comparison.png" alt="PI Mode Comparison" loading="lazy" />
           <div class="plot-caption"><strong>Graph 5:</strong> Side-by-side comparison of bandwidth, phase margin, lock time, and jitter.</div>
         </div>
+      </div>
+    </section>
+
+    <!-- CIRCUIT SCHEMATIC & ENGINEERING RESULTS -->
+    <section id="schematic-results">
+      <h2>Circuit Schematic &amp; Engineering Results</h2>
+      <p class="section-lead">
+        Cadence Virtuoso-style architectural schematic and additional measured simulation waveforms from the actual Hybrid SSPLL behavioral simulator.
+      </p>
+
+      <div class="plot-card" style="margin-bottom: 1.5rem;">
+        <img src="results/schematic/hybrid_sspll_schematic.png" alt="Cadence-Style Hybrid SSPLL Schematic" loading="lazy" />
+        <div class="plot-caption">
+          <strong>Hybrid SSPLL Block Schematic:</strong> Shows all 7 blocks (100 MHz Ref, SSPD, 8-bit ADC, Programmable PI DLF in Verilog RTL <code>dlf.v</code>, 2.4 GHz DCO, FLL &lt; 5 MHz handoff, and N = 24 feedback path). Behavioral Python blocks and the Verilog RTL block are explicitly distinguished.
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="plot-card">
+          <img src="results/plots/eng_05_fll_handoff_zoom.png" alt="Zoomed FLL Acquisition and Bumpless Handoff" loading="lazy" />
+          <div class="plot-caption"><strong>FLL Handoff (0–2.5 us):</strong> Coarse acquisition from -80 MHz to &lt; 5 MHz with bumpless handoff at 0.59 us (cycle 59).</div>
+        </div>
+        <div class="plot-card">
+          <img src="results/plots/eng_03_frequency_error_vs_time.png" alt="Frequency Error vs Time" loading="lazy" />
+          <div class="plot-caption"><strong>Frequency Error vs Time:</strong> Convergence inside the ±5 MHz FLL handoff band to 2.4 GHz lock across all three modes.</div>
+        </div>
+        <div class="plot-card">
+          <img src="results/plots/eng_04_control_word_vs_time.png" alt="DCO Control Word vs Time" loading="lazy" />
+          <div class="plot-caption"><strong>DCO Control Word:</strong> 12-bit signed tuning trajectory settling smoothly near +800 LSB.</div>
+        </div>
+        <div class="plot-card">
+          <img src="results/plots/graph4_timing_jitter.png" alt="Steady-State Timing Jitter" loading="lazy" />
+          <div class="plot-caption"><strong>Steady-State Timing Jitter (30–40 us):</strong> Measured RMS jitter of 0.747 ps (WIDE), 1.152 ps (MEDIUM), and 2.413 ps (NARROW).</div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>Explore Interactively:</strong> Run live step-by-step simulations, switch PI modes dynamically, and export CSVs on the
+        <a href="https://ayswyve5whkuvmnx3pomj7.streamlit.app/" target="_blank" rel="noopener noreferrer"><strong>Live Streamlit Dashboard</strong></a>.
       </div>
     </section>
 
