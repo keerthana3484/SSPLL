@@ -436,6 +436,72 @@ def _render_comparison_tab() -> None:
     )
 
 
+def _render_schematic_tab() -> None:
+    """Render the Cadence-style Circuit Schematic tab."""
+    st.markdown("### Hybrid SSPLL Block Schematic (Cadence-Style)")
+    st.caption(
+        "Architectural representation of the 7-block Hybrid SSPLL. "
+        "Note: Behavioral Python models simulate the full loop; Verilog RTL (verilog/dlf.v) "
+        "implements the programmable digital PI loop filter only."
+    )
+    root_dir = PYTHON_DIR.parent
+    schematic_png = root_dir / "results" / "schematic" / "hybrid_sspll_schematic.png"
+    if schematic_png.exists():
+        st.image(str(schematic_png), width="stretch")
+    else:
+        st.warning(f"Schematic image not found at {schematic_png}. Run python/generate_schematic.py.")
+
+    st.markdown(
+        """
+        - **1. Reference Clock (100 MHz):** Generates discrete-time reference phase (`Ts = 10 ns`).
+        - **2. Sub-Sampling Phase Detector (SSPD):** Samples the 2.4 GHz DCO at 100 MHz (`sin(2π·wrap(24·θ_ref - φ_dco))`).
+        - **3. 8-bit Signed ADC:** Quantizes phase error to `[-128, +127]` with `1 LSB` RMS Gaussian noise.
+        - **4. Programmable Digital PI Loop Filter (`verilog/dlf.v`):** Multiplier-free `Q14.12` shifts for `NARROW`, `MEDIUM`, and `WIDE` with 12-bit saturation.
+        - **5. Digitally Controlled Oscillator (DCO):** `2.4 GHz` target (`f_free = 2.32 GHz`), `100 kHz/LSB`, `0.001` cycle RMS phase noise.
+        - **6. FLL Acquisition Assist:** Pulls `-80 MHz` offset inside `±5 MHz` (`0.59 us`), then hands off bumplessly (`I_acc ← u_fll`).
+        - **7. Feedback Path (`N = 24`):** Closes the sub-sampling phase and frequency loops.
+        """
+    )
+
+
+def _render_engineering_results_tab() -> None:
+    """Render the Engineering Results & Plots tab."""
+    st.markdown("### Measured Simulation Results & Engineering Plots")
+    comp_df, _ = _compute_mode_comparison()
+    st.dataframe(comp_df, width="stretch", hide_index=True)
+
+    st.markdown(
+        """
+        **PI Mode Trade-Off Analysis:**
+        - **NARROW (`Kp = 2^-5, Ki = 2^-12`):** `0.416 MHz` bandwidth, `72.66°` phase margin, `16.87 us` lock time, `2.413 ps` RMS jitter. Strongest filtering of high-frequency ADC noise (`26.07 kHz` freq RMS), but slower pull-in with brief cycle slips after handoff.
+        - **MEDIUM (`Kp = 2^-3, Ki = 2^-9`):** `1.619 MHz` bandwidth, `78.43°` highest phase margin, `1.58 us` lock time, `1.152 ps` RMS jitter. Balanced default between acquisition speed, stability margin, and noise filtering.
+        - **WIDE (`Kp = 2^-2, Ki = 2^-7`):** `3.266 MHz` bandwidth, `75.62°` phase margin, `0.99 us` fastest lock, `0.747 ps` lowest RMS jitter. Suppresses internal DCO phase noise fastest, while passing slightly more ADC quantization noise (`54.39 kHz` freq RMS).
+        """
+    )
+
+    plots_dir = PYTHON_DIR.parent / "results" / "plots"
+    plot_specs = [
+        ("graph1_output_frequency.png", "Graph 1: DCO Output Frequency vs Time (2.32 → 2.40 GHz)"),
+        ("graph2_phase_error.png", "Graph 2: Sub-Sampling Phase Error vs Time"),
+        ("eng_03_frequency_error_vs_time.png", "Graph 3a: Frequency Error vs Time (±5 MHz Handoff)"),
+        ("eng_04_control_word_vs_time.png", "Graph 3b: DCO 12-bit Control Word vs Time"),
+        ("eng_05_fll_handoff_zoom.png", "Graph 3c: Zoomed FLL Acquisition & Bumpless Handoff (0–2.5 us)"),
+        ("graph3_open_loop_gain.png", "Graph 4: Linearized Discrete-Time Open-Loop Bode Plot"),
+        ("graph4_timing_jitter.png", "Graph 5: Steady-State Timing Jitter (30–40 us)"),
+        ("graph5_comparison.png", "Graph 6: PI Mode Comparison (BW, PM, Lock Time, Jitter)"),
+    ]
+
+    for idx in range(0, len(plot_specs), 2):
+        cols = st.columns(2)
+        for col, (fname, caption) in zip(cols, plot_specs[idx : idx + 2]):
+            fpath = plots_dir / fname
+            with col:
+                if fpath.exists():
+                    st.image(str(fpath), caption=caption, width="stretch")
+                else:
+                    st.warning(f"Missing plot: {fpath}")
+
+
 def main() -> None:
     _init_session_state()
     session: LiveSSPLLSession = st.session_state.sspll_session
@@ -557,13 +623,21 @@ def main() -> None:
             st.session_state.is_running = False
 
     st.markdown("## Programmable Digital Loop Filter — Hybrid SSPLL Simulator")
-    tab_live, tab_comp = st.tabs(["Live Simulation", "Mode Comparison"])
+    tab_live, tab_comp, tab_schem, tab_results = st.tabs(
+        ["Live Simulation", "Mode Comparison", "Circuit Schematic", "Engineering Results"]
+    )
 
     with tab_live:
         _render_live_tab(session)
 
     with tab_comp:
         _render_comparison_tab()
+
+    with tab_schem:
+        _render_schematic_tab()
+
+    with tab_results:
+        _render_engineering_results_tab()
 
     # Trigger next batch tick when running
     if st.session_state.is_running and not session.is_finished:
