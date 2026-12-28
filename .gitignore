@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+verilog/dlf_sim
+results/dlf_equiv_sim
